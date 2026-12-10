@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ĐỀ ÔN THANH ĐA – Toán 10 (KNTT)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .katex { font-size: 1.05em; }
+    .katex-display {
+      margin: 0.6rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER TỐI GIẢN -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-indigo-700 uppercase">
+          ĐỀ ÔN THANH ĐA
+        </h1>
+        <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Toán 10 (KNTT) • Đề ôn cuối kì I – Đề số 01</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Nút chuyển Đề 01 / Đề 02 -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="exam-tab-1" onclick="switchExam(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
+            Đề 01
+          </button>
+          <button id="exam-tab-2" onclick="switchExam(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            Đề 02
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-indigo-700">
+          Điểm: <span id="header-total-score">0,00</span> / 10
+        </div>
+        <button onclick="toggleScoreModal(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+          Chấm điểm
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH: HIỆN TỪNG CÂU -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+
+    <!-- Thanh chọn nhanh câu hỏi (21 câu) -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5 px-1">
+        <span class="font-semibold text-slate-700">Danh sách câu hỏi (21 câu: 12 TN – 2 Đ/S – 4 TLN – 3 TL)</span>
+        <button onclick="resetAll()" class="text-rose-600 hover:underline font-medium">Làm lại từ đầu</button>
+      </div>
+      <div id="question-nav" class="grid grid-cols-7 sm:grid-cols-11 gap-1.5">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+
+    <!-- Khung hiển thị câu hỏi hiện tại -->
+    <section id="question-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <!-- Render bằng JS -->
+    </section>
+
+    <!-- Thanh điều hướng Trước / Sau -->
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <button onclick="goQuestion(currentIndex - 1)" id="btn-prev"
+        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Câu trước
+      </button>
+
+      <span id="nav-counter" class="text-sm font-semibold text-slate-500">Câu 1 / 21</span>
+
+      <button onclick="goQuestion(currentIndex + 1)" id="btn-next"
+        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Câu tiếp →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- MODAL BẢNG CHẤM ĐIỂM CHUẨN THÔNG TƯ -->
+  <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="modal-exam-title" class="text-lg font-extrabold text-slate-900">Bảng Chấm Điểm – Đề số 01 (Chuẩn Thông Tư)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Quy đổi thang điểm 10 theo cấu trúc đánh giá môn Toán THPT (GDPT 2018)</p>
+        </div>
+        <button onclick="toggleScoreModal(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Tổng điểm & Mức đạt -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold text-indigo-700 uppercase">Tổng điểm toàn bài</div>
+          <div class="text-3xl font-extrabold text-indigo-700 mt-0.5"><span id="modal-total-score">0,00</span> <span class="text-base font-semibold text-indigo-500">/ 10,00</span></div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">Xếp loại (TT 22)</div>
+          <div id="modal-rank" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Chưa đạt</div>
+        </div>
+      </div>
+
+      <!-- Chi tiết 4 phần -->
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần I. Nhiều lựa chọn (12 câu)</div>
+            <div class="text-xs text-slate-500">0,25 đ / câu đúng • Đúng <span id="stat-p1-count" class="font-semibold text-slate-700">0/12</span></div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p1-score">0,00</span> / 3,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần II. Đúng / Sai (2 câu)</div>
+            <div class="text-xs text-slate-500">1 ý: 0,1đ • 2 ý: 0,25đ • 3 ý: 0,5đ • 4 ý: 1,0đ</div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p2-score">0,00</span> / 2,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần III. Trả lời ngắn (4 câu)</div>
+            <div class="text-xs text-slate-500">0,50 đ / câu đúng • Đúng <span id="stat-p3-count" class="font-semibold text-slate-700">0/4</span></div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p3-score">0,00</span> / 2,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần IV. Tự luận (3 câu)</div>
+            <div class="text-xs text-slate-500">Tối đa 1,00 đ / câu (GV/HS tự đối chiếu chấm điểm)</div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p4-score">0,00</span> / 3,00 đ</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="resetAll(); toggleScoreModal(false);" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Xóa bài làm
+        </button>
+        <button onclick="toggleScoreModal(false)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ĐỀ SỐ 01 - THPT THANH ĐA (21 CÂU) ====================
+    const QUESTIONS_TD1 = [
+      // PHẦN I (12 câu)
+      {
+        id: 1, code: 'I.1', part: 'part1', partLabel: 'Phần I • Câu 1 (0,25 đ)',
+        question: 'Tập hợp $\\{x \\in \\mathbb{R} \\mid -2 \\le x < 5\\}$ được viết dưới dạng nửa khoảng là:',
+        options: ['$(-2; 5)$.', '$[-2; 5)$.', '$(-2; 5]$.', '$[-2; 5]$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương I – Các tập con của tập số thực',
+        formula: '$[a; b) = \\{x \\in \\mathbb{R} \\mid a \\le x < b\\}$',
+        solution: '<p>Dấu "$\\le$" ứng với ngoặc vuông "[" và dấu "$<$" ứng với ngoặc tròn ")". Do đó tập hợp là $[-2; 5)$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 2, code: 'I.2', part: 'part1', partLabel: 'Phần I • Câu 2 (0,25 đ)',
+        question: 'Cho $A = \\{1; 2; 4; 6\\}$ và $B = \\{2; 3; 6; 7\\}$. Tập hợp $(A \\cap B) \\cup \\{8\\}$ là:',
+        options: ['$\\{1; 4; 8\\}$.', '$\\{3; 7; 8\\}$.', '$\\{2; 6\\}$.', '$\\{2; 6; 8\\}$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương I – Phép giao và phép hợp tập hợp',
+        formula: '$A \\cap B = \\{x \\mid x \\in A \\text{ và } x \\in B\\}$ ; $A \\cup B = \\{x \\mid x \\in A \\text{ hoặc } x \\in B\\}$',
+        solution: '<p>• $A \\cap B = \\{2; 6\\}$.</p><p>• $(A \\cap B) \\cup \\{8\\} = \\{2; 6; 8\\}$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 3, code: 'I.3', part: 'part1', partLabel: 'Phần I • Câu 3 (0,25 đ)',
+        question: 'Bất phương trình nào sau đây là bất phương trình bậc nhất hai ẩn $x, y$?',
+        options: ['$2x - y \\le 5$.', '$x^2 + y > 3$.', '$xy \\ge 1$.', '$x + y^2 < 4$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương II – Bất phương trình bậc nhất hai ẩn',
+        formula: 'Dạng $ax + by \\le c$ (hoặc $\\ge, <, >$) với $a, b$ không đồng thời bằng $0$.',
+        solution: '<p>$2x - y \\le 5$ là BPT bậc nhất hai ẩn $x, y$. Các phương án B, C, D đều có bậc $2$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 4, code: 'I.4', part: 'part1', partLabel: 'Phần I • Câu 4 (0,25 đ)',
+        question: 'Cho hình bình hành $ABCD$. Vectơ nào sau đây bằng vectơ $\\overrightarrow{AD}$?',
+        options: ['$\\overrightarrow{BC}$.', '$\\overrightarrow{CB}$.', '$\\overrightarrow{DA}$.', '$\\overrightarrow{AB}$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Hai vectơ bằng nhau',
+        formula: 'Hai vectơ bằng nhau khi và chỉ khi chúng cùng hướng và có cùng độ dài.',
+        solution: '<p>Trong hình bình hành $ABCD$, hai vectơ $\\overrightarrow{AD}$ và $\\overrightarrow{BC}$ cùng hướng và có độ dài bằng nhau ($AD = BC$) nên $\\overrightarrow{AD} = \\overrightarrow{BC}$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 5, code: 'I.5', part: 'part1', partLabel: 'Phần I • Câu 5 (0,25 đ)',
+        question: 'Cho ba điểm phân biệt $A, B, C$. Tổng $\\overrightarrow{AB} + \\overrightarrow{BC}$ bằng:',
+        options: ['$\\overrightarrow{CA}$.', '$\\overrightarrow{BA}$.', '$\\overrightarrow{AC}$.', '$\\overrightarrow{CB}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Quy tắc ba điểm',
+        formula: '$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$',
+        solution: '<p>Theo quy tắc ba điểm đối với phép cộng vectơ: $\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 6, code: 'I.6', part: 'part1', partLabel: 'Phần I • Câu 6 (0,25 đ)',
+        question: `Cho ba điểm $A, B, C$ thẳng hàng như hình vẽ. Biết $\\overrightarrow{BC} = k\\overrightarrow{BA}$. Giá trị của $k$ bằng:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 64" class="w-64 h-16 bg-white border border-slate-200 rounded-xl p-1">
+              <line x1="25" y1="36" x2="235" y2="36" stroke="#334155" stroke-width="2" />
+              <circle cx="35" cy="36" r="3.5" fill="#4f46e5" />
+              <circle cx="95" cy="36" r="3.5" fill="#4f46e5" />
+              <circle cx="215" cy="36" r="3.5" fill="#4f46e5" />
+              <text x="31" y="54" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+              <text x="91" y="54" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+              <text x="211" y="54" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+              <text x="61" y="24" font-size="12" font-weight="bold" fill="#4f46e5">2</text>
+              <text x="151" y="24" font-size="12" font-weight="bold" fill="#4f46e5">4</text>
+            </svg>
+          </div>`,
+        options: ['$2$.', '$-\\frac{1}{2}$.', '$\\frac{1}{2}$.', '$-2$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương IV – Tích của một số với một vectơ',
+        formula: '$\\vec{a} = k\\vec{b}$ với $k < 0$ khi hai vectơ ngược hướng và $|k| = \\frac{|\\vec{a}|}{|\\vec{b}|}$.',
+        solution: '<p>Dựa vào hình vẽ, $B$ nằm giữa $A$ và $C$ nên $\\overrightarrow{BC}$ và $\\overrightarrow{BA}$ ngược hướng ($k < 0$).</p><p>Mặt khác $BC = 4 = 2 \\cdot 2 = 2BA \\Rightarrow k = -2$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 7, code: 'I.7', part: 'part1', partLabel: 'Phần I • Câu 7 (0,25 đ)',
+        question: 'Cho hai vectơ khác vectơ-không $\\vec{a}$ và $\\vec{b}$ có góc giữa chúng bằng $\\alpha$. Công thức nào sau đây đúng?',
+        options: [
+          '$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| + |\\vec{b}|$.',
+          '$\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\alpha$.',
+          '$\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\sin\\alpha$.',
+          '$\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|$.'
+        ],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Định nghĩa tích vô hướng',
+        formula: '$\\vec{u} \\cdot \\vec{v} = |\\vec{u}| \\cdot |\\vec{v}| \\cdot \\cos(\\vec{u}, \\vec{v})$',
+        solution: '<p>Theo định nghĩa tích vô hướng của hai vectơ: $\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\alpha$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 8, code: 'I.8', part: 'part1', partLabel: 'Phần I • Câu 8 (0,25 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho $\\vec{u} = -3\\vec{i} + 2\\vec{j}$. Tọa độ của $\\vec{u}$ là:',
+        options: ['$(2; -3)$.', '$(3; 2)$.', '$(-3; 2)$.', '$(-3; -2)$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Tọa độ của vectơ',
+        formula: '$\\vec{u} = x\\vec{i} + y\\vec{j} \\Leftrightarrow \\vec{u} = (x; y)$',
+        solution: '<p>Ta có $\\vec{u} = -3\\vec{i} + 2\\vec{j} \\Rightarrow \\vec{u} = (-3; 2)$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 9, code: 'I.9', part: 'part1', partLabel: 'Phần I • Câu 9 (0,25 đ)',
+        question: 'Cho $\\vec{u} = (a; b)$ và $\\vec{v} = (c; d)$. Tích vô hướng $\\vec{u} \\cdot \\vec{v}$ bằng:',
+        options: ['$ad + bc$.', '$ac - bd$.', '$ab + cd$.', '$ac + bd$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương IV – Biểu thức tọa độ tích vô hướng',
+        formula: '$\\vec{u} \\cdot \\vec{v} = xx\' + yy\'$',
+        solution: '<p>Theo biểu thức tọa độ của tích vô hướng: $\\vec{u} \\cdot \\vec{v} = ac + bd$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 10, code: 'I.10', part: 'part1', partLabel: 'Phần I • Câu 10 (0,25 đ)',
+        question: 'Cho $A = (-4; 2]$, $B = [1; 6)$ và $C = [-5; 4]$. Tập hợp $(A \\cup B) \\cap C$ là:',
+        options: ['$(-4; 4]$.', '$[-5; 4]$.', '$(1; 2)$.', '$(-4; 6)$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương I – Phép hợp và giao tập con của $\\mathbb{R}$',
+        formula: 'Biểu diễn trên trục số để tìm $A \\cup B$, sau đó lấy phần chung với $C$.',
+        solution: '<p>• $A \\cup B = (-4; 2] \\cup [1; 6) = (-4; 6)$.</p><p>• $(A \\cup B) \\cap C = (-4; 6) \\cap [-5; 4] = (-4; 4]$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 11, code: 'I.11', part: 'part1', partLabel: 'Phần I • Câu 11 (0,25 đ)',
+        question: 'Cho $|\\vec{a}| = 6$, $|\\vec{b}| = 4$ và $(\\vec{a}, \\vec{b}) = 120^\\circ$. Tích vô hướng $\\vec{a} \\cdot \\vec{b}$ bằng:',
+        options: ['$12$.', '$24$.', '$-12$.', '$-24$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Định nghĩa tích vô hướng',
+        formula: '$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cdot \\cos(\\vec{a}, \\vec{b})$',
+        solution: '<p>$\\vec{a} \\cdot \\vec{b} = 6 \\cdot 4 \\cdot \\cos 120^\\circ = 24 \\cdot \\left(-\\frac{1}{2}\\right) = -12$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 12, code: 'I.12', part: 'part1', partLabel: 'Phần I • Câu 12 (0,25 đ)',
+        question: 'Cho $\\vec{u} = (1; -3)$ và $\\vec{v} = (-4; 2)$. Tọa độ của vectơ $2\\vec{u} - \\vec{v}$ là:',
+        options: ['$(6; -4)$.', '$(6; -8)$.', '$(-2; -8)$.', '$(2; -6)$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Phép toán tọa độ vectơ',
+        formula: '$k\\vec{u} = (kx; ky)$ ; $\\vec{u} - \\vec{v} = (x - x\'; y - y\')$',
+        solution: '<p>• $2\\vec{u} = (2; -6)$.</p><p>• $2\\vec{u} - \\vec{v} = (2 - (-4); -6 - 2) = (6; -8)$. <strong>→ Chọn B.</strong></p>'
+      },
+
+      // PHẦN II (2 câu)
+      {
+        id: 13, code: 'II.1', part: 'part2', partLabel: 'Phần II • Câu 1 (tối đa 1,0 đ)',
+        question: 'Cho hình chữ nhật $ABCD$ có $AB = 6, AD = 8$. Gọi $O$ là giao điểm của hai đường chéo.',
+        statements: [
+          { label: 'a)', text: 'Hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{CD}$ cùng hướng.', answer: false },
+          { label: 'b)', text: '$\\overrightarrow{OA} + \\overrightarrow{OC} = \\vec{0}$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 36$.', answer: true },
+          { label: 'd)', text: '$\\overrightarrow{BA} \\cdot \\overrightarrow{BD} = -36$.', answer: false }
+        ],
+        formulaTitle: 'Chương IV – Trung điểm & Tích vô hướng',
+        formula: '$O$ là trung điểm $AC \\Rightarrow \\overrightarrow{OA}+\\overrightarrow{OC}=\\vec{0}$ ; $\\vec{u} \\perp \\vec{v} \\Leftrightarrow \\vec{u}\\cdot\\vec{v}=0$',
+        solution: `
+          <p><strong>a) Sai:</strong> Trong hình chữ nhật $ABCD$, $\\overrightarrow{AB}$ và $\\overrightarrow{CD}$ ngược hướng.</p>
+          <p><strong>b) Đúng:</strong> $O$ là trung điểm $AC$ nên $\\overrightarrow{OA} + \\overrightarrow{OC} = \\vec{0}$.</p>
+          <p><strong>c) Đúng:</strong> $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = \\overrightarrow{AB} \\cdot (\\overrightarrow{AB} + \\overrightarrow{AD}) = AB^2 + 0 = 6^2 = 36$ (vì $AB \\perp AD$).</p>
+          <p><strong>d) Sai:</strong> $\\overrightarrow{BA} \\cdot \\overrightarrow{BD} = \\overrightarrow{BA} \\cdot (\\overrightarrow{BA} + \\overrightarrow{BC}) = BA^2 + 0 = 36 \\ne -36$.</p>
+        `
+      },
+      {
+        id: 14, code: 'II.2', part: 'part2', partLabel: 'Phần II • Câu 2 (tối đa 1,0 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho các điểm $A(1; -2), B(4; 2), C(-2; 3)$ và hai vectơ $\\vec{u} = (2; -1), \\vec{v} = (-1; 3)$.',
+        statements: [
+          { label: 'a)', text: '$\\overrightarrow{OA} = (1; -2)$.', answer: true },
+          { label: 'b)', text: '$\\vec{u} + \\vec{v} = (2 - (-1); -1 - 3)$.', answer: false },
+          { label: 'c)', text: '$\\overrightarrow{AB} + \\overrightarrow{AC} = (0; 9)$.', answer: true },
+          { label: 'd)', text: '$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = -11$.', answer: false }
+        ],
+        formulaTitle: 'Chương IV – Tọa độ điểm, vectơ & Tích vô hướng',
+        formula: '$\\overrightarrow{AB}=(x_B-x_A;y_B-y_A)$ ; $\\vec{u}+\\vec{v}=(x+x\';y+y\')$ ; $\\vec{u}\\cdot\\vec{v}=xx\'+yy\'$',
+        solution: `
+          <p><strong>a) Đúng:</strong> Tọa độ $\\overrightarrow{OA}$ chính là tọa độ điểm $A(1; -2)$.</p>
+          <p><strong>b) Sai:</strong> $\\vec{u} + \\vec{v} = (2 + (-1); -1 + 3) = (1; 2)$ (biểu thức đề cho là của $\\vec{u} - \\vec{v}$).</p>
+          <p><strong>c) Đúng:</strong> $\\overrightarrow{AB} = (3; 4)$, $\\overrightarrow{AC} = (-3; 5) \\Rightarrow \\overrightarrow{AB} + \\overrightarrow{AC} = (0; 9)$.</p>
+          <p><strong>d) Sai:</strong> $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 3(-3) + 4(5) = -9 + 20 = 11 \\ne -11$.</p>
+        `
+      },
+
+      // PHẦN III (4 câu)
+      {
+        id: 15, code: 'III.1', part: 'part3', partLabel: 'Phần III • Câu 1 (0,50 đ)',
+        question: 'Lớp 10A có $40$ học sinh, trong đó có $24$ học sinh đăng kí câu lạc bộ bóng đá, $18$ học sinh đăng kí câu lạc bộ cầu lông và $10$ học sinh đăng kí cả hai câu lạc bộ. Hỏi có bao nhiêu học sinh <strong>không</strong> đăng kí câu lạc bộ nào trong hai câu lạc bộ trên?',
+        acceptedAnswers: ['8'], displayAnswer: '8',
+        formulaTitle: 'Chương I – Số phần tử của hợp hai tập hợp',
+        formula: '$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$',
+        solution: '<p>• Số học sinh đăng kí ít nhất $1$ CLB: $n(A \\cup B) = 24 + 18 - 10 = 32$ (học sinh).</p><p>• Số học sinh không đăng kí CLB nào: $40 - 32 = 8$ (học sinh). <strong>→ Đáp số: 8.</strong></p>'
+      },
+      {
+        id: 16, code: 'III.2', part: 'part3', partLabel: 'Phần III • Câu 2 (0,50 đ)',
+        question: 'Cho hình chữ nhật $ABCD$ có $AB = 5, AD = 12$. Tính $|\\overrightarrow{AB} - \\overrightarrow{AD}|$.',
+        acceptedAnswers: ['13'], displayAnswer: '13',
+        formulaTitle: 'Chương IV – Quy tắc hiệu hai vectơ',
+        formula: '$\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{DB}$',
+        solution: '<p>Ta có $|\\overrightarrow{AB} - \\overrightarrow{AD}| = |\\overrightarrow{DB}| = DB = \\sqrt{AB^2 + AD^2} = \\sqrt{5^2 + 12^2} = 13$. <strong>→ Đáp số: 13.</strong></p>'
+      },
+      {
+        id: 17, code: 'III.3', part: 'part3', partLabel: 'Phần III • Câu 3 (0,50 đ)',
+        question: 'Cho tam giác đều $ABC$ có cạnh bằng $10$. Tính $\\overrightarrow{AB} \\cdot \\overrightarrow{CA}$.',
+        acceptedAnswers: ['-50'], displayAnswer: '-50',
+        formulaTitle: 'Chương IV – Định nghĩa tích vô hướng',
+        formula: '$\\vec{u} \\cdot \\vec{v} = |\\vec{u}| \\cdot |\\vec{v}| \\cdot \\cos(\\vec{u}, \\vec{v})$',
+        solution: '<p>• Góc giữa hai vectơ: $(\\overrightarrow{AB}, \\overrightarrow{CA}) = 180^\\circ - \\widehat{BAC} = 180^\\circ - 60^\\circ = 120^\\circ$.</p><p>• $\\overrightarrow{AB} \\cdot \\overrightarrow{CA} = 10 \\cdot 10 \\cdot \\cos 120^\\circ = 100 \\cdot \\left(-\\frac{1}{2}\\right) = -50$. <strong>→ Đáp số: -50.</strong></p>'
+      },
+      {
+        id: 18, code: 'III.4', part: 'part3', partLabel: 'Phần III • Câu 4 (0,50 đ)',
+        question: 'Cho $\\vec{u} = (2; -3)$ và $\\vec{v} = (m; 4)$, với $m \\in \\mathbb{R}$. Biết $2\\vec{u} + \\vec{v} = (9; -2)$. Tìm $m$.',
+        acceptedAnswers: ['5'], displayAnswer: '5',
+        formulaTitle: 'Chương IV – Phép toán tọa độ & Hai vectơ bằng nhau',
+        formula: '$k\\vec{u} = (kx; ky)$ ; $(x; y) = (x\'; y\') \\Leftrightarrow x = x\' \\text{ và } y = y\'$',
+        solution: '<p>• Ta có $2\\vec{u} + \\vec{v} = (4 + m; -6 + 4) = (4 + m; -2)$.</p><p>• Để $2\\vec{u} + \\vec{v} = (9; -2)$ thì $4 + m = 9 \\Leftrightarrow m = 5$. <strong>→ Đáp số: 5.</strong></p>'
+      },
+
+      // PHẦN IV (3 câu)
+      {
+        id: 19, code: 'IV.1', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 1 (1,00 đ)',
+        question: 'Cho tam giác $ABC$. Gọi $M$ là trung điểm của $BC$, $N$ là trung điểm của $AM$. Chứng minh rằng với mọi điểm $P$, ta có $4\\overrightarrow{PN} = 2\\overrightarrow{PA} + \\overrightarrow{PB} + \\overrightarrow{PC}$.',
+        formulaTitle: 'Chương IV – Hệ thức trung điểm',
+        formula: 'Với $I$ là trung điểm $AB$: $\\overrightarrow{MA} + \\overrightarrow{MB} = 2\\overrightarrow{MI}\\; (\\forall M)$',
+        solution: `
+          <p>• Vì $M$ là trung điểm của $BC$ nên với mọi điểm $P$, ta có: $\\overrightarrow{PB} + \\overrightarrow{PC} = 2\\overrightarrow{PM}$.</p>
+          <p>• Vì $N$ là trung điểm của $AM$ nên với mọi điểm $P$, ta có: $\\overrightarrow{PA} + \\overrightarrow{PM} = 2\\overrightarrow{PN}$.</p>
+          <p>• Nhân hai vế đẳng thức thứ hai với $2$, ta được:</p>
+          <p>$$4\\overrightarrow{PN} = 2\\overrightarrow{PA} + 2\\overrightarrow{PM} = 2\\overrightarrow{PA} + \\overrightarrow{PB} + \\overrightarrow{PC} \\quad (\\text{đpcm})$$</p>
+        `
+      },
+      {
+        id: 20, code: 'IV.2', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 2 (1,00 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho $A(1; 2), B(4; -1), C(1; 5)$. Tìm tọa độ điểm $M$ thỏa mãn $2\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{AC}$.',
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Hai vectơ bằng nhau',
+        formula: '$\\overrightarrow{AB} = (x_B - x_A; y_B - y_A)$ ; $k\\vec{u} = (kx; ky)$',
+        solution: `
+          <p>Gọi $M(x; y)$. Ta có:</p>
+          <p>• $\\overrightarrow{MA} = (1 - x; 2 - y) \\Rightarrow 2\\overrightarrow{MA} = (2 - 2x; 4 - 2y)$.</p>
+          <p>• $\\overrightarrow{MB} = (4 - x; -1 - y)$ và $\\overrightarrow{AC} = (1 - 1; 5 - 2) = (0; 3)$.</p>
+          <p>• Suy ra $2\\overrightarrow{MA} + \\overrightarrow{MB} = (6 - 3x; 3 - 3y)$.</p>
+          <p>• Từ $2\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{AC} \\Leftrightarrow \\begin{cases} 6 - 3x = 0 \\\\ 3 - 3y = 3 \\end{cases} \\Leftrightarrow \\begin{cases} x = 2 \\\\ y = 0 \\end{cases}$. Vậy $M(2; 0)$.</p>
+        `
+      },
+      {
+        id: 21, code: 'IV.3', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 3 (1,00 đ)',
+        question: 'Một xưởng thủ công làm hai loại sản phẩm: hộp bút và giá đỡ sách. Để làm một hộp bút cần $2$ tấm gỗ và $1$ giờ gia công, thu được lợi nhuận $50$ nghìn đồng. Để làm một giá đỡ sách cần $1$ tấm gỗ và $2$ giờ gia công, thu được lợi nhuận $40$ nghìn đồng. Xưởng có tối đa $40$ tấm gỗ và $32$ giờ gia công. Hỏi xưởng nên làm bao nhiêu sản phẩm mỗi loại để thu được lợi nhuận lớn nhất? Lập hệ bất phương trình biểu thị các điều kiện của bài toán.',
+        formulaTitle: 'Chương II – Hệ BPT bậc nhất hai ẩn & Tìm GTLN',
+        formula: 'Giá trị lớn nhất của $F(x; y) = ax + by$ trên miền đa giác luôn đạt tại một trong các đỉnh của đa giác đó.',
+        solution: `
+          <p>Gọi $x, y$ ($x, y \\in \\mathbb{N}$) lần lượt là số hộp bút và số giá đỡ sách cần làm.</p>
+          <p>• <strong>Hệ bất phương trình biểu thị điều kiện:</strong> $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ 2x + y \\le 40 \\\\ x + 2y \\le 32 \\end{cases}$.</p>
+          <p>• <strong>Hàm lợi nhuận (nghìn đồng):</strong> $F(x; y) = 50x + 40y$.</p>
+          <p>• Miền nghiệm là miền tứ giác $OABC$ với các đỉnh: $O(0; 0)$, $A(20; 0)$, $B(16; 8)$, $C(0; 16)$.</p>
+          <p>• Tính giá trị $F(x; y)$ tại các đỉnh: $F(0;0) = 0$; $F(20;0) = 1000$; $F(16;8) = 1120$; $F(0;16) = 640$.</p>
+          <p>• <strong>Kết luận:</strong> Xưởng nên làm <strong>$16$ hộp bút</strong> và <strong>$8$ giá đỡ sách</strong> để đạt lợi nhuận lớn nhất là <strong>$1120$ nghìn đồng</strong> ($1,12$ triệu đồng).</p>
+        `
+      }
+    ];
+
+    // ==================== ĐỀ SỐ 02 - THPT THANH ĐA (21 CÂU) ====================
+    const QUESTIONS_TD2 = [
+      // PHẦN I (12 câu)
+      {
+        id: 1, code: 'I.1', part: 'part1', partLabel: 'Phần I • Câu 1 (0,25 đ)',
+        question: 'Đoạn $[-3; 4]$ là tập hợp nào sau đây?',
+        options: [
+          '$\\{x \\in \\mathbb{R} \\mid -3 < x < 4\\}$.',
+          '$\\{x \\in \\mathbb{R} \\mid -3 < x \\le 4\\}$.',
+          '$\\{x \\in \\mathbb{R} \\mid -3 \\le x < 4\\}$.',
+          '$\\{x \\in \\mathbb{R} \\mid -3 \\le x \\le 4\\}$.'
+        ],
+        correctIndex: 3,
+        formulaTitle: 'Chương I – Các tập con của tập số thực',
+        formula: '$[a; b] = \\{x \\in \\mathbb{R} \\mid a \\le x \\le b\\}$',
+        solution: '<p>Đoạn $[-3; 4]$ gồm các số thực $x$ thỏa mãn $-3 \\le x \\le 4$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 2, code: 'I.2', part: 'part1', partLabel: 'Phần I • Câu 2 (0,25 đ)',
+        question: 'Cho $U = \\{0; 1; 2; 3; 4; 5\\}$, $A = \\{1; 3; 5\\}$ và $B = \\{2; 3\\}$. Tập hợp $(C_U A) \\setminus B$ là:',
+        options: ['$\\{0; 2; 4\\}$.', '$\\{0; 4\\}$.', '$\\{1; 5\\}$.', '$\\{2; 4\\}$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương I – Phần bù & Hiệu hai tập hợp',
+        formula: '$C_U A = U \\setminus A$ ; $X \\setminus B = \\{x \\mid x \\in X \\text{ và } x \\notin B\\}$',
+        solution: '<p>• $C_U A = U \\setminus A = \\{0; 2; 4\\}$.</p><p>• $(C_U A) \\setminus B = \\{0; 2; 4\\} \\setminus \\{2; 3\\} = \\{0; 4\\}$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 3, code: 'I.3', part: 'part1', partLabel: 'Phần I • Câu 3 (0,25 đ)',
+        question: 'Cặp số nào sau đây là nghiệm của bất phương trình $3x - 2y > 4$?',
+        options: ['$(0; 0)$.', '$(2; 1)$.', '$(-1; 2)$.', '$(3; 1)$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương II – Nghiệm của BPT bậc nhất hai ẩn',
+        formula: 'Thay $(x_0; y_0)$ vào BPT, nếu được mệnh đề đúng thì $(x_0; y_0)$ là nghiệm.',
+        solution: '<p>Thay $(3; 1)$ vào vế trái: $3(3) - 2(1) = 7 > 4$ (Đúng). Các cặp còn lại cho $0; 4; -7$ đều không lớn hơn $4$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 4, code: 'I.4', part: 'part1', partLabel: 'Phần I • Câu 4 (0,25 đ)',
+        question: 'Cho hai điểm phân biệt $P, Q$. Vectơ có điểm đầu là $Q$ và điểm cuối là $P$ được kí hiệu là:',
+        options: ['$\\overrightarrow{PQ}$.', '$\\overrightarrow{QQ}$.', '$\\overrightarrow{QP}$.', '$\\overrightarrow{PP}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Khái niệm vectơ',
+        formula: 'Vectơ có điểm đầu $A$, điểm cuối $B$ được kí hiệu là $\\overrightarrow{AB}$.',
+        solution: '<p>Điểm đầu là $Q$, điểm cuối là $P$ nên kí hiệu là $\\overrightarrow{QP}$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 5, code: 'I.5', part: 'part1', partLabel: 'Phần I • Câu 5 (0,25 đ)',
+        question: 'Cho hình bình hành $MNPQ$. Tổng $\\overrightarrow{MN} + \\overrightarrow{MQ}$ bằng:',
+        options: ['$\\overrightarrow{MP}$.', '$\\overrightarrow{PM}$.', '$\\overrightarrow{NQ}$.', '$\\overrightarrow{QN}$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Quy tắc hình bình hành',
+        formula: 'Hình bình hành $MNPQ$: $\\overrightarrow{MN} + \\overrightarrow{MQ} = \\overrightarrow{MP}$',
+        solution: '<p>Áp dụng quy tắc hình bình hành tại đỉnh $M$: $\\overrightarrow{MN} + \\overrightarrow{MQ} = \\overrightarrow{MP}$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 6, code: 'I.6', part: 'part1', partLabel: 'Phần I • Câu 6 (0,25 đ)',
+        question: `Cho ba điểm $P, Q, R$ thẳng hàng như hình vẽ. Biết $\\overrightarrow{QR} = k\\overrightarrow{PQ}$. Giá trị của $k$ bằng:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 64" class="w-64 h-16 bg-white border border-slate-200 rounded-xl p-1">
+              <line x1="25" y1="36" x2="235" y2="36" stroke="#334155" stroke-width="2" />
+              <circle cx="35" cy="36" r="3.5" fill="#4f46e5" />
+              <circle cx="155" cy="36" r="3.5" fill="#4f46e5" />
+              <circle cx="215" cy="36" r="3.5" fill="#4f46e5" />
+              <text x="31" y="54" font-size="12" font-weight="bold" fill="#0f172a">P</text>
+              <text x="151" y="54" font-size="12" font-weight="bold" fill="#0f172a">Q</text>
+              <text x="211" y="54" font-size="12" font-weight="bold" fill="#0f172a">R</text>
+              <text x="91" y="24" font-size="12" font-weight="bold" fill="#4f46e5">6</text>
+              <text x="181" y="24" font-size="12" font-weight="bold" fill="#4f46e5">3</text>
+            </svg>
+          </div>`,
+        options: ['$-\\frac{1}{2}$.', '$\\frac{1}{2}$.', '$2$.', '$-2$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Tích của một số với một vectơ',
+        formula: '$\\vec{a} = k\\vec{b}$ với $k > 0$ khi hai vectơ cùng hướng và $k = \\frac{|\\vec{a}|}{|\\vec{b}|}$.',
+        solution: '<p>Dựa vào hình vẽ, $\\overrightarrow{QR}$ và $\\overrightarrow{PQ}$ cùng hướng (từ trái sang phải) nên $k > 0$.</p><p>Mặt khác $QR = 3 = \\frac{1}{2} \\cdot 6 = \\frac{1}{2}PQ \\Rightarrow k = \\frac{1}{2}$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 7, code: 'I.7', part: 'part1', partLabel: 'Phần I • Câu 7 (0,25 đ)',
+        question: 'Cho tam giác $ABC$ có $\\widehat{ABC} = 70^\\circ$. Góc giữa hai vectơ $\\overrightarrow{BA}$ và $\\overrightarrow{BC}$ bằng:',
+        options: ['$70^\\circ$.', '$20^\\circ$.', '$110^\\circ$.', '$90^\\circ$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Góc giữa hai vectơ',
+        formula: 'Hai vectơ chung điểm đầu $B$ thì $(\\overrightarrow{BA}, \\overrightarrow{BC}) = \\widehat{ABC}$.',
+        solution: '<p>Vì $\\overrightarrow{BA}$ và $\\overrightarrow{BC}$ có chung điểm đầu $B$ nên $(\\overrightarrow{BA}, \\overrightarrow{BC}) = \\widehat{ABC} = 70^\\circ$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 8, code: 'I.8', part: 'part1', partLabel: 'Phần I • Câu 8 (0,25 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho điểm $M$ thỏa mãn $\\overrightarrow{OM} = 4\\vec{i} - 2\\vec{j}$. Tọa độ của $M$ là:',
+        options: ['$(-2; 4)$.', '$(-4; 2)$.', '$(4; -2)$.', '$(4; 2)$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Tọa độ điểm trong $Oxy$',
+        formula: '$\\overrightarrow{OM} = x\\vec{i} + y\\vec{j} \\Leftrightarrow M(x; y)$',
+        solution: '<p>Ta có $\\overrightarrow{OM} = 4\\vec{i} - 2\\vec{j} \\Rightarrow M(4; -2)$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 9, code: 'I.9', part: 'part1', partLabel: 'Phần I • Câu 9 (0,25 đ)',
+        question: 'Cho $\\vec{a} = (a_1; a_2)$ và $\\vec{b} = (b_1; b_2)$. Tọa độ của $\\vec{a} - \\vec{b}$ là:',
+        options: ['$(a_1 + b_1; a_2 + b_2)$.', '$(a_1 - b_1; a_2 - b_2)$.', '$(a_2 - b_1; a_1 - b_2)$.', '$(b_1 - a_1; b_2 - a_2)$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Hiệu hai vectơ theo tọa độ',
+        formula: '$\\vec{a} - \\vec{b} = (a_1 - b_1; a_2 - b_2)$',
+        solution: '<p>Lấy hoành độ trừ hoành độ, tung độ trừ tung độ: $\\vec{a} - \\vec{b} = (a_1 - b_1; a_2 - b_2)$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 10, code: 'I.10', part: 'part1', partLabel: 'Phần I • Câu 10 (0,25 đ)',
+        question: 'Cho $A = [-3; 5)$ và $B = (-1; 7]$. Tập hợp $A \\cap C_{\\mathbb{R}} B$ là:',
+        options: ['$[-3; -1)$.', '$(-1; 5)$.', '$[-3; 7]$.', '$[-3; -1]$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương I – Phần bù và phép giao trên $\\mathbb{R}$',
+        formula: '$C_{\\mathbb{R}} B = \\mathbb{R} \\setminus B$ ; $A \\cap C_{\\mathbb{R}} B = A \\setminus B$',
+        solution: '<p>• $C_{\\mathbb{R}} B = (-\\infty; -1] \\cup (7; +\\infty)$.</p><p>• $A \\cap C_{\\mathbb{R}} B = [-3; 5) \\cap \\big((-\\infty; -1] \\cup (7; +\\infty)\\big) = [-3; -1]$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 11, code: 'I.11', part: 'part1', partLabel: 'Phần I • Câu 11 (0,25 đ)',
+        question: 'Cho tam giác $ABC$ vuông tại $A$ có $AB = 4, AC = 6$. Tích vô hướng $\\overrightarrow{BA} \\cdot \\overrightarrow{BC}$ bằng:',
+        options: ['$-16$.', '$24$.', '$16$.', '$0$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Tính chất tích vô hướng',
+        formula: '$\\overrightarrow{BC} = \\overrightarrow{BA} + \\overrightarrow{AC}$ ; $\\vec{u} \\perp \\vec{v} \\Leftrightarrow \\vec{u} \\cdot \\vec{v} = 0$',
+        solution: '<p>$\\overrightarrow{BA} \\cdot \\overrightarrow{BC} = \\overrightarrow{BA} \\cdot (\\overrightarrow{BA} + \\overrightarrow{AC}) = BA^2 + \\overrightarrow{BA} \\cdot \\overrightarrow{AC} = 4^2 + 0 = 16$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 12, code: 'I.12', part: 'part1', partLabel: 'Phần I • Câu 12 (0,25 đ)',
+        question: 'Cho $A(-2; 3)$ và $B(4; -1)$. Tọa độ của vectơ $\\vec{u} = \\frac{1}{2}\\overrightarrow{AB}$ là:',
+        options: ['$(3; -2)$.', '$(-3; 2)$.', '$(6; -4)$.', '$(1; 1)$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Tích với một số',
+        formula: '$\\overrightarrow{AB} = (x_B - x_A; y_B - y_A)$ ; $k\\vec{a} = (kx; ky)$',
+        solution: '<p>• $\\overrightarrow{AB} = (4 - (-2); -1 - 3) = (6; -4)$.</p><p>• $\\vec{u} = \\frac{1}{2}\\overrightarrow{AB} = (3; -2)$. <strong>→ Chọn A.</strong></p>'
+      },
+
+      // PHẦN II (2 câu)
+      {
+        id: 13, code: 'II.1', part: 'part2', partLabel: 'Phần II • Câu 1 (tối đa 1,0 đ)',
+        question: 'Cho tam giác đều $ABC$ có cạnh bằng $8$ và trọng tâm $G$.',
+        statements: [
+          { label: 'a)', text: 'Hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{BA}$ ngược hướng.', answer: true },
+          { label: 'b)', text: '$\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{AB}$.', answer: false },
+          { label: 'c)', text: '$\\overrightarrow{AB} \\cdot \\overrightarrow{BC} = 32$.', answer: false },
+          { label: 'd)', text: '$\\overrightarrow{AC} \\cdot \\overrightarrow{BC} = 32$.', answer: true }
+        ],
+        formulaTitle: 'Chương IV – Trọng tâm & Tích vô hướng',
+        formula: '$\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec{0}$ ; $\\vec{u}\\cdot\\vec{v}=|\\vec{u}||\\vec{v}|\\cos(\\vec{u},\\vec{v})$',
+        solution: `
+          <p><strong>a) Đúng:</strong> $\\overrightarrow{AB}$ và $\\overrightarrow{BA}$ là hai vectơ đối nhau nên ngược hướng.</p>
+          <p><strong>b) Sai:</strong> $G$ là trọng tâm $\\triangle ABC$ nên $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}$.</p>
+          <p><strong>c) Sai:</strong> $(\\overrightarrow{AB}, \\overrightarrow{BC}) = 180^\\circ - 60^\\circ = 120^\\circ \\Rightarrow \\overrightarrow{AB} \\cdot \\overrightarrow{BC} = 8 \\cdot 8 \\cdot \\cos 120^\\circ = -32$.</p>
+          <p><strong>d) Đúng:</strong> $\\overrightarrow{AC} \\cdot \\overrightarrow{BC} = (-\\overrightarrow{CA}) \\cdot (-\\overrightarrow{CB}) = \\overrightarrow{CA} \\cdot \\overrightarrow{CB} = 8 \\cdot 8 \\cdot \\cos 60^\\circ = 32$.</p>
+        `
+      },
+      {
+        id: 14, code: 'II.2', part: 'part2', partLabel: 'Phần II • Câu 2 (tối đa 1,0 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho các điểm $A(-2; 1), B(2; 4), C(1; -3)$ và hai vectơ $\\vec{u} = (3; 2), \\vec{v} = (-2; 4)$.',
+        statements: [
+          { label: 'a)', text: '$\\overrightarrow{OA} = (1; -2)$.', answer: false },
+          { label: 'b)', text: '$\\vec{u} \\cdot \\vec{v} = 3 \\cdot (-2) + 2 \\cdot 4$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{AB} - 2\\overrightarrow{AC} = (-2; -5)$.', answer: false },
+          { label: 'd)', text: '$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 0$.', answer: true }
+        ],
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Tích vô hướng',
+        formula: '$\\overrightarrow{AB}=(x_B-x_A;y_B-y_A)$ ; $\\vec{u}\\cdot\\vec{v}=xx\'+yy\'$',
+        solution: `
+          <p><strong>a) Sai:</strong> Điểm $A(-2; 1)$ nên $\\overrightarrow{OA} = (-2; 1)$.</p>
+          <p><strong>b) Đúng:</strong> Áp dụng đúng công thức $\\vec{u} \\cdot \\vec{v} = xx' + yy'$.</p>
+          <p><strong>c) Sai:</strong> $\\overrightarrow{AB} = (4; 3)$, $\\overrightarrow{AC} = (3; -4) \\Rightarrow \\overrightarrow{AB} - 2\\overrightarrow{AC} = (4 - 6; 3 - (-8)) = (-2; 11)$.</p>
+          <p><strong>d) Đúng:</strong> $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 4 \\cdot 3 + 3 \\cdot (-4) = 12 - 12 = 0$.</p>
+        `
+      },
+
+      // PHẦN III (4 câu)
+      {
+        id: 15, code: 'III.1', part: 'part3', partLabel: 'Phần III • Câu 1 (0,50 đ)',
+        question: 'Lớp 10B có $36$ học sinh. Trong đó, $21$ học sinh chọn tham gia hoạt động vẽ tranh, $19$ học sinh chọn tham gia hoạt động làm thiệp và $5$ học sinh không chọn hoạt động nào trong hai hoạt động trên. Hỏi có bao nhiêu học sinh chọn tham gia <strong>cả hai</strong> hoạt động?',
+        acceptedAnswers: ['9'], displayAnswer: '9',
+        formulaTitle: 'Chương I – Số phần tử của hợp hai tập hợp',
+        formula: '$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$',
+        solution: '<p>• Số học sinh tham gia ít nhất $1$ hoạt động: $n(A \\cup B) = 36 - 5 = 31$ (học sinh).</p><p>• Số học sinh tham gia cả hai hoạt động: $n(A \\cap B) = 21 + 19 - 31 = 9$ (học sinh). <strong>→ Đáp số: 9.</strong></p>'
+      },
+      {
+        id: 16, code: 'III.2', part: 'part3', partLabel: 'Phần III • Câu 2 (0,50 đ)',
+        question: 'Cho tam giác $ABC$ vuông tại $A$ có $AB = 3, AC = 8$. Tính $|2\\overrightarrow{AB} - \\overrightarrow{AC}|$.',
+        acceptedAnswers: ['10'], displayAnswer: '10',
+        formulaTitle: 'Chương IV – Bình phương độ dài & Hai vectơ vuông góc',
+        formula: '$|\\vec{u}|^2 = \\vec{u}^2$ ; $\\overrightarrow{AB} \\perp \\overrightarrow{AC} \\Rightarrow \\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 0$',
+        solution: '<p>Ta có $|2\\overrightarrow{AB} - \\overrightarrow{AC}|^2 = 4AB^2 - 4\\overrightarrow{AB}\\cdot\\overrightarrow{AC} + AC^2 = 4(3^2) - 0 + 8^2 = 36 + 64 = 100$.</p><p>Suy ra $|2\\overrightarrow{AB} - \\overrightarrow{AC}| = \\sqrt{100} = 10$. <strong>→ Đáp số: 10.</strong></p>'
+      },
+      {
+        id: 17, code: 'III.3', part: 'part3', partLabel: 'Phần III • Câu 3 (0,50 đ)',
+        question: 'Cho hình chữ nhật $ABCD$ có $AB = 5, AD = 12$. Tính $\\overrightarrow{AC} \\cdot \\overrightarrow{BD}$.',
+        acceptedAnswers: ['119'], displayAnswer: '119',
+        formulaTitle: 'Chương IV – Quy tắc hình bình hành, hiệu & Tích vô hướng',
+        formula: '$\\overrightarrow{AC} = \\overrightarrow{AD} + \\overrightarrow{AB}$ ; $\\overrightarrow{BD} = \\overrightarrow{AD} - \\overrightarrow{AB}$',
+        solution: '<p>$\\overrightarrow{AC} \\cdot \\overrightarrow{BD} = (\\overrightarrow{AD} + \\overrightarrow{AB})(\\overrightarrow{AD} - \\overrightarrow{AB}) = AD^2 - AB^2 = 12^2 - 5^2 = 144 - 25 = 119$. <strong>→ Đáp số: 119.</strong></p>'
+      },
+      {
+        id: 18, code: 'III.4', part: 'part3', partLabel: 'Phần III • Câu 4 (0,50 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho $A(1; 2), B(5; -1), C(2; 6)$. Tính $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$.',
+        acceptedAnswers: ['-8'], displayAnswer: '-8',
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Tích vô hướng',
+        formula: '$\\overrightarrow{AB}=(x_B-x_A;y_B-y_A)$ ; $\\vec{u}\\cdot\\vec{v}=xx\'+yy\'$',
+        solution: '<p>• $\\overrightarrow{AB} = (4; -3)$, $\\overrightarrow{AC} = (1; 4)$.</p><p>• $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 4 \\cdot 1 + (-3) \\cdot 4 = 4 - 12 = -8$. <strong>→ Đáp số: -8.</strong></p>'
+      },
+
+      // PHẦN IV (3 câu)
+      {
+        id: 19, code: 'IV.1', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 1 (1,00 đ)',
+        question: 'Cho tam giác $ABC$ có trọng tâm $G$. Chứng minh rằng với mọi điểm $M$, ta có $\\overrightarrow{MA} + \\overrightarrow{MB} - 2\\overrightarrow{MC} = 3\\overrightarrow{CG}$.',
+        formulaTitle: 'Chương IV – Hệ thức trọng tâm & Quy tắc hiệu',
+        formula: '$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}\\; (\\forall M)$ ; $\\overrightarrow{MG} - \\overrightarrow{MC} = \\overrightarrow{CG}$',
+        solution: `
+          <p>Với mọi điểm $M$, vì $G$ là trọng tâm $\\triangle ABC$ nên $\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}$.</p>
+          <p>Biến đổi vế trái:</p>
+          <p>$$VT = (\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC}) - 3\\overrightarrow{MC} = 3\\overrightarrow{MG} - 3\\overrightarrow{MC} = 3(\\overrightarrow{MG} - \\overrightarrow{MC}) = 3\\overrightarrow{CG} = VP \\quad (\\text{đpcm})$$</p>
+        `
+      },
+      {
+        id: 20, code: 'IV.2', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 2 (1,00 đ)',
+        question: 'Trong mặt phẳng tọa độ $Oxy$, cho $A(-1; 2), B(3; 4), C(3; -2)$. Tìm tọa độ điểm $M$ thỏa mãn $\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{CM}$.',
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Hai vectơ bằng nhau',
+        formula: '$\\overrightarrow{AB} = (x_B - x_A; y_B - y_A)$',
+        solution: `
+          <p>Gọi $M(x; y)$. Ta có $\\overrightarrow{MA} = (-1 - x; 2 - y)$, $\\overrightarrow{MB} = (3 - x; 4 - y)$, $\\overrightarrow{CM} = (x - 3; y + 2)$.</p>
+          <p>• Suy ra $\\overrightarrow{MA} + \\overrightarrow{MB} = (2 - 2x; 6 - 2y)$.</p>
+          <p>• Từ $\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{CM} \\Leftrightarrow \\begin{cases} 2 - 2x = x - 3 \\\\ 6 - 2y = y + 2 \\end{cases} \\Leftrightarrow \\begin{cases} 3x = 5 \\\\ 3y = 4 \\end{cases} \\Leftrightarrow \\begin{cases} x = \\frac{5}{3} \\\\ y = \\frac{4}{3} \\end{cases}$.</p>
+          <p>Vậy $M\\left(\\frac{5}{3}; \\frac{4}{3}\\right)$. <em>(Nhận xét: $M$ chính là trọng tâm $\\triangle ABC$ vì $\\overrightarrow{MA}+\\overrightarrow{MB}+\\overrightarrow{MC}=\\vec{0}$).</em></p>
+        `
+      },
+      {
+        id: 21, code: 'IV.3', part: 'part4', partLabel: 'Phần IV • Tự luận Câu 3 (1,00 đ)',
+        question: 'Một nhóm học sinh cần mua ít nhất $22$ quyển vở và $28$ cây bút để tặng các bạn có hoàn cảnh khó khăn. Cửa hàng bán hai loại gói quà: gói loại I gồm $3$ quyển vở và $2$ cây bút, giá $40$ nghìn đồng; gói loại II gồm $1$ quyển vở và $4$ cây bút, giá $30$ nghìn đồng. Nhóm chỉ mua các gói quà nguyên vẹn. Hỏi nhóm cần mua bao nhiêu gói mỗi loại để tổng số tiền phải trả ít nhất? Lập hệ bất phương trình biểu thị các điều kiện của bài toán.',
+        formulaTitle: 'Chương II – Hệ BPT bậc nhất hai ẩn & Tìm GTNN',
+        formula: 'Giá trị nhỏ nhất của $F(x; y) = ax + by$ đạt tại một trong các đỉnh của miền nghiệm.',
+        solution: `
+          <p>Gọi $x, y$ ($x, y \\in \\mathbb{N}$) lần lượt là số gói quà loại I và loại II cần mua.</p>
+          <p>• <strong>Hệ bất phương trình biểu thị điều kiện:</strong> $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ 3x + y \\ge 22 \\\\ 2x + 4y \\ge 28 \\end{cases} \\Leftrightarrow \\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ 3x + y \\ge 22 \\\\ x + 2y \\ge 14 \\end{cases}$.</p>
+          <p>• <strong>Hàm tổng chi phí (nghìn đồng):</strong> $F(x; y) = 40x + 30y$.</p>
+          <p>• Các đỉnh của miền nghiệm: $A(0; 22)$, $B(6; 4)$, $C(14; 0)$.</p>
+          <p>• Tính giá trị $F(x; y)$ tại các đỉnh: $F(0; 22) = 660$; $F(6; 4) = 360$; $F(14; 0) = 560$.</p>
+          <p>• <strong>Kết luận:</strong> Nhóm cần mua <strong>$6$ gói loại I</strong> và <strong>$4$ gói loại II</strong> để tổng số tiền phải trả ít nhất là <strong>$360$ nghìn đồng</strong>.</p>
+        `
+      }
+    ];
+
+    // ==================== QUẢN LÝ 2 ĐỀ THPT THANH ĐA ====================
+    const EXAMS = {
+      1: { name: 'Đề số 01', questions: QUESTIONS_TD1 },
+      2: { name: 'Đề số 02', questions: QUESTIONS_TD2 }
+    };
+
+    let currentExamId = 1;
+    let QUESTIONS = EXAMS[1].questions;
+    let examStates = {
+      1: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} },
+      2: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} }
+    };
+
+    let currentIndex = 0;
+    let userAnswers = examStates[1].userAnswers;
+    let showAnswerMap = examStates[1].showAnswerMap;
+
+    function switchExam(examId) {
+      if (examId === currentExamId) return;
+      examStates[currentExamId].currentIndex = currentIndex;
+
+      currentExamId = examId;
+      QUESTIONS = EXAMS[examId].questions;
+      currentIndex = examStates[examId].currentIndex;
+      userAnswers = examStates[examId].userAnswers;
+      showAnswerMap = examStates[examId].showAnswerMap;
+
+      [1, 2].forEach(id => {
+        const btn = document.getElementById(`exam-tab-${id}`);
+        if (id === examId) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      document.getElementById('header-subtitle').textContent = `Toán 10 (KNTT) • Đề ôn cuối kì I – ${EXAMS[examId].name}`;
+      document.getElementById('modal-exam-title').textContent = `Bảng Chấm Điểm – ${EXAMS[examId].name} (Chuẩn Thông Tư)`;
+
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function formatVN(num) {
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ==================== CHẤM ĐIỂM CHUẨN THÔNG TƯ (3 - 2 - 2 - 3) ====================
+    function getQuestionScore(q) {
+      const ans = userAnswers[q.id];
+      if (ans === undefined || ans === null) return 0;
+
+      if (q.part === 'part1') {
+        return ans === q.correctIndex ? 0.25 : 0;
+      }
+      if (q.part === 'part2') {
+        let right = 0;
+        q.statements.forEach((st, idx) => {
+          if (ans[idx] === st.answer) right++;
+        });
+        const scale = [0, 0.1, 0.25, 0.5, 1.0];
+        return scale[right];
+      }
+      if (q.part === 'part3') {
+        const cleaned = String(ans).trim().replace(/\s+/g, '');
+        return q.acceptedAnswers.includes(cleaned) ? 0.5 : 0;
+      }
+      if (q.part === 'part4') {
+        return Number(ans) || 0;
+      }
+      return 0;
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (ans === undefined || ans === null) return false;
+      if (q.part === 'part2') return ans.some(v => v !== null && v !== undefined);
+      if (q.part === 'part3') return String(ans).trim() !== '';
+      return true;
+    }
+
+    function updateScoresUI() {
+      let p1 = 0, p1Count = 0;
+      let p2 = 0;
+      let p3 = 0, p3Count = 0;
+      let p4 = 0;
+
+      QUESTIONS.forEach(q => {
+        const s = getQuestionScore(q);
+        if (q.part === 'part1') { p1 += s; if (s > 0) p1Count++; }
+        else if (q.part === 'part2') { p2 += s; }
+        else if (q.part === 'part3') { p3 += s; if (s > 0) p3Count++; }
+        else if (q.part === 'part4') { p4 += s; }
+      });
+
+      const total = p1 + p2 + p3 + p4;
+      document.getElementById('header-total-score').textContent = formatVN(total);
+      document.getElementById('modal-total-score').textContent = formatVN(total);
+
+      document.getElementById('stat-p1-count').textContent = `${p1Count}/12`;
+      document.getElementById('stat-p1-score').textContent = formatVN(p1);
+      document.getElementById('stat-p2-score').textContent = formatVN(p2);
+      document.getElementById('stat-p3-count').textContent = `${p3Count}/4`;
+      document.getElementById('stat-p3-score').textContent = formatVN(p3);
+      document.getElementById('stat-p4-score').textContent = formatVN(p4);
+
+      const rankEl = document.getElementById('modal-rank');
+      if (total >= 8) {
+        rankEl.textContent = 'Mức: Tốt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      } else if (total >= 6.5) {
+        rankEl.textContent = 'Mức: Khá';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
+      } else if (total >= 5) {
+        rankEl.textContent = 'Mức: Đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700';
+      } else {
+        rankEl.textContent = 'Mức: Chưa đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+      }
+
+      renderNav();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('question-nav');
+      nav.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === currentIndex;
+        const answered = isQuestionAnswered(q);
+        const revealed = !!showAnswerMap[q.id];
+        const score = getQuestionScore(q);
+
+        let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+        if (revealed && answered) {
+          cls = score > 0
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-700 font-bold'
+            : 'bg-rose-50 border-rose-400 text-rose-700 font-bold';
+        } else if (answered) {
+          cls = 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold';
+        }
+
+        if (isCurrent) {
+          cls += ' ring-2 ring-indigo-600 ring-offset-1';
+        }
+
+        return `
+          <button onclick="goQuestion(${idx})" class="h-9 rounded-lg border text-xs transition ${cls}">
+            ${q.code}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const revealed = !!showAnswerMap[q.id];
+      const letters = ['A', 'B', 'C', 'D'];
+      let bodyHtml = '';
+
+      if (q.part === 'part1') {
+        const chosen = userAnswers[q.id];
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-200 hover:border-indigo-400 bg-white';
+              if (revealed) {
+                if (idx === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50 font-semibold';
+                else if (chosen === idx) cls = 'border-rose-500 bg-rose-50';
+              } else if (chosen === idx) {
+                cls = 'border-indigo-600 bg-indigo-50/70 font-semibold';
+              }
+              return `
+                <button onclick="selectPart1(${q.id}, ${idx})"
+                  class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls}">
+                  <span class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                    ${letters[idx]}
+                  </span>
+                  <span class="text-sm sm:text-base text-slate-800 pt-0.5">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.part === 'part2') {
+        const chosenArr = userAnswers[q.id] || [null, null, null, null];
+        bodyHtml = `
+          <div class="space-y-2.5">
+            ${q.statements.map((st, idx) => {
+              const val = chosenArr[idx];
+              let rowCls = 'border-slate-200 bg-slate-50/60';
+              if (revealed) {
+                if (val === st.answer) rowCls = 'border-emerald-400 bg-emerald-50';
+                else if (val !== null) rowCls = 'border-rose-400 bg-rose-50';
+              }
+              return `
+                <div class="p-3.5 rounded-xl border ${rowCls} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-sm sm:text-base text-slate-800">
+                    <strong class="mr-1">${st.label}</strong> ${st.text}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="selectPart2(${q.id}, ${idx}, true)"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                      Đúng
+                    </button>
+                    <button onclick="selectPart2(${q.id}, ${idx}, false)"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                      Sai
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.part === 'part3') {
+        const val = userAnswers[q.id] || '';
+        const isCorrect = revealed && q.acceptedAnswers.includes(val.trim().replace(/\s+/g, ''));
+        const inputCls = revealed
+          ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-400 bg-rose-50 text-rose-800')
+          : 'border-slate-300 focus:border-indigo-500';
+        bodyHtml = `
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-500">Nhập đáp số của em:</label>
+            <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="inputPart3(${q.id}, this.value)"
+              placeholder="Ví dụ: ${q.displayAnswer}"
+              class="w-full sm:w-72 px-4 py-2.5 rounded-xl border-2 text-base font-semibold outline-none transition ${inputCls}" />
+          </div>
+        `;
+      } else if (q.part === 'part4') {
+        const selfScore = userAnswers[q.id] !== undefined ? userAnswers[q.id] : null;
+        const marks = [0, 0.25, 0.5, 0.75, 1];
+        bodyHtml = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-semibold text-slate-600">Tự chấm điểm câu tự luận (sau khi đối chiếu đáp án):</div>
+            <div class="flex flex-wrap gap-2">
+              ${marks.map(m => `
+                <button onclick="selectPart4(${q.id}, ${m})"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${selfScore === m ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                  ${formatVN(m)} đ
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const answerHtml = revealed ? `
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <div class="rounded-xl bg-blue-50 border-l-4 border-blue-500 p-3.5 text-sm">
+            <div class="text-xs font-bold text-blue-800 uppercase mb-1">📌 Công thức trọng tâm (${q.formulaTitle})</div>
+            <div class="text-slate-800">${q.formula}</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 space-y-1.5 leading-relaxed">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Đáp án & Lời giải chi tiết</div>
+            ${q.solution}
+          </div>
+        </div>
+      ` : '';
+
+      const card = document.getElementById('question-card');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-block text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+            ${q.partLabel}
+          </span>
+          <span class="text-xs font-semibold text-slate-500">
+            Điểm câu này: <strong class="text-indigo-700">${formatVN(getQuestionScore(q))} đ</strong>
+          </span>
+        </div>
+
+        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+          ${q.question}
+        </div>
+
+        ${bodyHtml}
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button onclick="toggleAnswer(${q.id})"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold transition ${revealed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+            ${revealed ? 'Ẩn đáp án' : 'Hiện đáp án'}
+          </button>
+        </div>
+
+        ${answerHtml}
+      `;
+
+      document.getElementById('nav-counter').textContent = `Câu ${currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').disabled = currentIndex === QUESTIONS.length - 1;
+
+      renderNav();
+      renderMath(card);
+    }
+
+    function goQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function selectPart1(id, optIdx) {
+      userAnswers[id] = optIdx;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function selectPart2(id, stmtIdx, val) {
+      if (!userAnswers[id]) userAnswers[id] = [null, null, null, null];
+      userAnswers[id][stmtIdx] = val;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function inputPart3(id, val) {
+      userAnswers[id] = val;
+      updateScoresUI();
+    }
+
+    function selectPart4(id, score) {
+      userAnswers[id] = score;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function toggleAnswer(id) {
+      showAnswerMap[id] = !showAnswerMap[id];
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function toggleScoreModal(show) {
+      const modal = document.getElementById('score-modal');
+      if (show) {
+        updateScoresUI();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function resetAll() {
+      examStates[currentExamId] = { currentIndex: 0, userAnswers: {}, showAnswerMap: {} };
+      currentIndex = 0;
+      userAnswers = examStates[currentExamId].userAnswers;
+      showAnswerMap = examStates[currentExamId].showAnswerMap;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    window.onload = function () {
+      updateScoresUI();
+      renderQuestion();
+      setTimeout(() => renderMath(document.body), 250);
+    };
+  </script>
+</body>
+</html>
